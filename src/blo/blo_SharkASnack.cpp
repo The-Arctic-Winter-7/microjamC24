@@ -56,9 +56,13 @@ namespace blo
         {
             return 20; // 0.33 seconds
         }
-        else
+        else if (difficulty == mj::difficulty_level::NORMAL)
         {
-            return 41; // 0.69 seconds
+            return 31; // 0.52 seconds
+        }
+        else // Easy diffculty
+        {
+            return 51; // 0.85 seconds
         }
     };
 

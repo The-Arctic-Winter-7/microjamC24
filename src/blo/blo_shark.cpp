@@ -38,12 +38,15 @@ namespace blo
         const int framesPerStage = 30;
         int framesSinceEmerge = _frames - _emerge_start;
 
+        // Check if the fakeout period ended
+        bool fakeout_complete = _frames >= _fakeout_start + _fakeout_length;
+
         // If the emerging stage hasn't started, hide the shark
         if (framesSinceEmerge < 0)
         {
             _emerge_stage = 0;
         }
-        else if (isSealFakeout())
+        else if (isSealFakeout()) // High difficulty only
         {
             // Hide shark during seal rounds
             _emerge_stage = 0;
@@ -69,14 +72,14 @@ namespace blo
                 }
             }
         }
-        else if (isFakeout() && !isSealFakeout())
+        else if (isFakeout() && !isSealFakeout()) // Mid-High difficulty only
         {
             // Retreat from half emerged to partially emerged.
             _emerge_stage = 1;
         }
-        else
-        { // Checks if the shark is set up to fake out, and if the fakeout has ended
-            if (_has_fakeout && _frames >= _fakeout_start + _fakeout_length)
+        else // Easy difficulty only
+        {    // Checks if the shark is set up to fake out, and if the fakeout has ended
+            if (_has_fakeout && fakeout_complete)
             {
                 // After retreating, repeat the half-emerged stage.
                 framesSinceEmerge -= _fakeout_length + framesPerStage;
@@ -180,7 +183,10 @@ namespace blo
      */
     bool shark::isFakeout() const
     {
-        return !_has_seal_fakeout && _has_fakeout && _frames >= _fakeout_start && _frames < _fakeout_start + _fakeout_length;
+        bool fakeout_complete = _frames >= _fakeout_start + _fakeout_length;
+        bool fakeout_in_progress = _frames >= _fakeout_start;
+
+        return !_has_seal_fakeout && _has_fakeout && fakeout_in_progress && !fakeout_complete;
     }
 
     /**
