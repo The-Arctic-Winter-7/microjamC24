@@ -1,5 +1,6 @@
 #include <bn_sprite_animate_actions.h>
 
+#include "bn_sound_items.h"
 #include "blo/blo_shark.h"
 #include "bn_sprite_items_blo_shark.h"
 #include "bn_sprite_items_blo_seal.h"
@@ -54,6 +55,9 @@ namespace blo
 
             // Show seal and play animation once
             _seal_sprite.set_visible(true);
+
+            // Play seal emerging sound
+            // TODO: put seal emerging sound here
 
             if (!_seal_animation.done())
             {
@@ -117,18 +121,45 @@ namespace blo
             // Set the shark sprite to use the first frame in the animation
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 0);
             _sprite.set_visible(true);
+
+            // Play sound for emerge stage 1
+            bool _stage_1_sound_played = false;
+
+            if (!_stage_1_sound_played) // Avoid having the sound effect be called every frame
+            {
+                bn::sound_items::blo_shark1.play();
+                _stage_1_sound_played = true;
+            }
         }
         else if (_emerge_stage == 2)
         {
             // Set the shark sprite to use the second frame in the animation
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 1);
             _sprite.set_visible(true);
+
+            // Play sound for emerge stage 2
+            bool _stage_2_sound_played = false;
+
+            if (!_stage_2_sound_played) // Avoid having the sound effect be called every frame
+            {
+                bn::sound_items::blo_shark2.play();
+                _stage_2_sound_played = true;
+            }
         }
         else
         {
             // Set the shark sprite to use the third frame in the animation
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 2);
             _sprite.set_visible(true);
+
+            // Play sound for emerge stage 3
+            bool _stage_3_sound_played = false;
+
+            if (!_stage_3_sound_played) // Avoid having the sound effect be called every frame
+            {
+                bn::sound_items::blo_shark3.play();
+                _stage_3_sound_played = true;
+            }
         }
     }
 
