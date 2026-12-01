@@ -57,7 +57,13 @@ namespace blo
             _seal_sprite.set_visible(true);
 
             // Play seal emerging sound
-            // TODO: put seal emerging sound here
+            bool _seal_sound_played = false;
+
+            if (!_seal_sound_played) // Avoid having the sound effect be called every frame
+            {
+                bn::sound_items::blo_seal.play();
+                _seal_sound_played = true;
+            }
 
             if (!_seal_animation.done())
             {
