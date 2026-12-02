@@ -4,31 +4,29 @@
 #include "blo/blo_shark.h"
 #include "bn_sprite_items_blo_shark.h"
 #include "bn_sprite_items_blo_seal.h"
+#include "bn_sprite_items_blo_press_a.h"
 
 namespace blo
 {
-
-    /**
-     * shark constructor
-     *
-     * @param starting_position the location to start the shark at
-     */
-    shark::shark(bn::fixed_point starting_position, int window, bool has_fakeout, bool has_seal_fakeout) : _sprite(bn::sprite_items::blo_shark.create_sprite(starting_position)),
-                                                                                                           _seal_sprite(bn::sprite_items::blo_seal.create_sprite(starting_position)),
-                                                                                                           _seal_animation(bn::create_sprite_animate_action_once(
-                                                                                                               _seal_sprite,
-                                                                                                               10,
-                                                                                                               bn::sprite_items::blo_seal.tiles_item(), 0, 1, 2)),
-                                                                                                           _window(window),
-                                                                                                           _has_fakeout(has_fakeout),
-                                                                                                           _has_seal_fakeout(has_seal_fakeout)
+    shark::shark(bn::fixed_point starting_position, const bn::array<bn::fixed_point, max_fakeouts> &fakeout_positions, int window, int fakeout_count, bool has_seal_fakeout) : _sprite(bn::sprite_items::blo_shark.create_sprite(starting_position)),
+                                                                                                                                                                               _seal_sprite(bn::sprite_items::blo_seal.create_sprite(starting_position)),
+                                                                                                                                                                               _seal_animation(bn::create_sprite_animate_action_once(
+                                                                                                                                                                                   _seal_sprite,
+                                                                                                                                                                                   10,
+                                                                                                                                                                                   bn::sprite_items::blo_seal.tiles_item(), 0, 1, 2)),
+                                                                                                                                                                               _prompt_sprite(bn::sprite_items::blo_press_a.create_sprite(starting_position)),
+                                                                                                                                                                               _fakeout_positions(fakeout_positions),
+                                                                                                                                                                               _window(window),
+                                                                                                                                                                               _fakeout_count(fakeout_count),
+                                                                                                                                                                               _has_seal_fakeout(has_seal_fakeout)
     {
         // Set the shark sprite to use the first frame in the animation
         _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 0);
 
-        // Hide shark and seal sprite at launch (fixes bug)
+        // Hide shark, seal sprite, and A button prompt at launch (fixes bug)
         _sprite.set_visible(false);
         _seal_sprite.set_visible(false);
+        _prompt_sprite.set_visible(false);
     }
 
     void shark::update()
@@ -36,104 +34,44 @@ namespace blo
         _frames++;
 
         // Check how long we have to pop the shark out of the water
-        const int framesPerStage = 30;
-        int framesSinceEmerge = _frames - _emerge_start;
-
-        // Check if the fakeout period ended
-        bool fakeout_complete = _frames >= _fakeout_start + _fakeout_length;
-
-        //
-        // Manage Emerge Stages of Shark and Seal
-        //
+        int frames_since_emerge = _frames - _emerge_start;
 
         // If the emerging stage hasn't started, hide the shark
-        if (framesSinceEmerge < 0)
+        if (frames_since_emerge < 0)
         {
-            _emerge_stage = 0;
+            _emerge_stage = stage::submerged;
         }
-        else if (isSealFakeout()) // High difficulty only
+        else if (is_seal_fakeout()) // High difficulty only
         {
-            // Hide shark during seal rounds
-            _emerge_stage = 4;
-            _sprite.set_visible(false);
-
-            // Show seal and play animation once
-            _seal_sprite.set_visible(true);
-
-            // Play seal emerging sound
-            if (framesSinceEmerge == 0) // Avoid having the sound effect be called every frame
-            {
-                bn::sound_items::blo_seal.play();
-            }
-
-            if (!_seal_animation.done())
-            {
-                _seal_animation.update();
-            }
-
-            //
-            // Checks if the frames since emerge started is greater
-            // than the max it can be for the hit window
-            // (framesPerStage * 2 is just to buffer the frames out to the correct counter)
-            bool seal_round_over = framesSinceEmerge >= framesPerStage * 2 + _window;
-            if (seal_round_over)
-            {
-                _seal_sprite.set_visible(false);
-
-                // Survived the seal without hitting it
-                if (!_snack_stolen)
-                {
-                    _seal_survived = true;
-                }
-            }
+            _update_seal_round(frames_since_emerge);
         }
-        else if (isFakeout() && !isSealFakeout()) // Mid-High difficulty only
+        else
         {
-            // Retreat from half emerged to partially emerged.
-            _emerge_stage = 1;
-        }
-        else // Easy difficulty only
-        {    // Checks if the shark is set up to fake out, and if the fakeout has ended
-            if (_has_fakeout && fakeout_complete)
-            {
-                // After retreating, repeat the half-emerged stage.
-                framesSinceEmerge -= _fakeout_length + framesPerStage;
-            }
-
-            if (framesSinceEmerge < framesPerStage)
-            {
-                _emerge_stage = 1;
-            }
-            // Stage 2 ends after 2 stages worth of frames
-            else if (framesSinceEmerge < framesPerStage * 2)
-            {
-                _emerge_stage = 2;
-            }
-            // Stage 3 lasts for the hit window after the first 2 stages
-            else if (framesSinceEmerge < framesPerStage * 2 + _window)
-            {
-                _emerge_stage = 3;
-            }
-            else
-            {
-                _emerge_stage = 0;
-                _snack_stolen = true;
-            }
+            _update_shark_round(frames_since_emerge);
         }
 
-        if (_emerge_stage == 0 || _emerge_stage == 4) // Shark is either fully submerged or its a seal round
+        _update_sprite();
+        _update_prompt();
+        _play_stage_sound();
+
+        _last_emerge_stage = _emerge_stage;
+    }
+
+    void shark::_update_sprite()
+    {
+        if (_emerge_stage == stage::submerged || _emerge_stage == stage::seal) // Shark is either fully submerged or it's a seal round
         {
             // Hide shark sprite at emergence level 0
             _sprite.set_visible(false);
         }
         // Check which shark frame to show (depending on emerge stage)
-        else if (_emerge_stage == 1)
+        else if (_emerge_stage == stage::peeking)
         {
             // Set the shark sprite to use the first frame in the animation
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 0);
             _sprite.set_visible(true);
         }
-        else if (_emerge_stage == 2)
+        else if (_emerge_stage == stage::rising)
         {
             // Set the shark sprite to use the second frame in the animation
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 1);
@@ -145,42 +83,146 @@ namespace blo
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 2);
             _sprite.set_visible(true);
         }
+    }
 
-        //
-        // Check which sound to play for each emerge stage
-        //
+    void shark::_play_stage_sound()
+    {
         if (_emerge_stage != _last_emerge_stage)
         {
-            if (_emerge_stage == 1)
+            if (_emerge_stage == stage::peeking)
             {
                 bn::sound_items::blo_shark1.play();
             }
-            else if (_emerge_stage == 2)
+            else if (_emerge_stage == stage::rising)
             {
                 bn::sound_items::blo_shark2.play();
             }
-            else if (_emerge_stage == 3)
+            else if (_emerge_stage == stage::emerged)
             {
                 bn::sound_items::blo_shark3.play();
             }
-            else if (_emerge_stage == 4)
+            else if (_emerge_stage == stage::seal)
             {
                 bn::sound_items::blo_seal.play();
             }
         }
-
-        _last_emerge_stage = _emerge_stage;
     }
 
-    // Function to tell SharkASnack the
+    void shark::_update_prompt()
+    {
+        bool show = is_emerged();
+        _prompt_sprite.set_visible(show);
+
+        if (show)
+        {
+            // Loop through the animation frames
+            int frame = (_prompt_timer / prompt_frame_length) % prompt_frame_count;
+            _prompt_sprite.set_tiles(bn::sprite_items::blo_press_a.tiles_item(), frame);
+
+            // Float the prompt above the shark's head
+            _prompt_sprite.set_position(_sprite.position() + bn::fixed_point(0, -32));
+
+            _prompt_timer++;
+        }
+        else
+        {
+            // Restart the animation next time it appears
+            _prompt_timer = 0;
+        }
+    }
+
+    void shark::_update_shark_round(int frames_since_emerge)
+    {
+        int t = frames_since_emerge;
+        const int fast_build_up = fast_frames_per_stage * 2;
+
+        // Slow build-up the first time
+        if (t < frames_per_stage)
+        {
+            _emerge_stage = stage::peeking;
+            return;
+        }
+        if (t < frames_per_stage * 2)
+        {
+            _emerge_stage = stage::rising;
+            return;
+        }
+        t -= frames_per_stage * 2;
+
+        // Each fakeout: duck down, move, then re-emerge faster
+        for (int i = 0; i < _fakeout_count; ++i)
+        {
+            if (t < _fakeout_length)
+            {
+                _emerge_stage = stage::submerged;
+                _sprite.set_position(_fakeout_positions[i]);
+                return;
+            }
+            t -= _fakeout_length;
+
+            if (t < fast_frames_per_stage)
+            {
+                _emerge_stage = stage::peeking;
+                return;
+            }
+            if (t < fast_build_up)
+            {
+                _emerge_stage = stage::rising;
+                return;
+            }
+            t -= fast_build_up;
+        }
+
+        // Fully emerged for the hit window, then the snack is stolen
+        if (t < _window)
+        {
+            _emerge_stage = stage::emerged;
+        }
+        else
+        {
+            _emerge_stage = stage::submerged;
+            _snack_stolen = true;
+        }
+    }
+
+    void shark::_update_seal_round(int frames_since_emerge)
+    {
+        _emerge_stage = stage::seal;
+
+        // Show seal and play animation once
+        _seal_sprite.set_visible(true);
+
+        if (!_seal_animation.done())
+        {
+            _seal_animation.update();
+        }
+
+        // Checks if the frames since emerge started is greater than the max it can be for the hit window
+        // (frames_per_stage * 2 is just to buffer the frames out to the correct counter)
+        bool seal_round_over = frames_since_emerge >= frames_per_stage * 2 + _window;
+        if (seal_round_over)
+        {
+            _seal_sprite.set_visible(false);
+
+            // Survived the seal without hitting it
+            if (!_snack_stolen)
+            {
+                _seal_survived = true;
+            }
+        }
+    }
+
     void shark::bonk()
     {
-        if (isSealFakeout())
+        if (is_seal_fakeout())
         {
             // Hitting seal loses the game
             _snack_stolen = true;
+
+            // Only count it as a seal bonk if the seal is actually on screen
+            _bonked_seal = _emerge_stage == stage::seal;
         }
-        else if (isEmerged())
+        else if (is_emerged())
         {
             _bonked = true;
         }
@@ -200,41 +242,27 @@ namespace blo
         return _seal_survived;
     }
 
-    /**
-     * Function that returns true if the shark has been hit, false if it hasnt
-     *
-     */
+    bool shark::bonked_seal() const
+    {
+        return _bonked_seal;
+    }
+
     bool shark::bonked() const
     {
         return _bonked;
     }
 
-    /**
-     * Function that returns true if the shark has fully emerged, false if it has not
-     *
-     */
-    bool shark::isEmerged() const
+    bool shark::is_emerged() const
     {
-        return _emerge_stage == 3;
+        return _emerge_stage == stage::emerged;
     }
 
-    /**
-     * Function that returns true if a fakeout is currently needing to happen, false if not
-     *
-     */
-    bool shark::isFakeout() const
+    bn::fixed_point shark::position() const
     {
-        bool fakeout_complete = _frames >= _fakeout_start + _fakeout_length;
-        bool fakeout_in_progress = _frames >= _fakeout_start;
-
-        return !_has_seal_fakeout && _has_fakeout && fakeout_in_progress && !fakeout_complete;
+        return _sprite.position();
     }
 
-    /**
-     * Function that returns true if a seal fakeout is currently needing to happen, false if not
-     *
-     */
-    bool shark::isSealFakeout() const
+    bool shark::is_seal_fakeout() const
     {
         return _has_seal_fakeout;
     }
