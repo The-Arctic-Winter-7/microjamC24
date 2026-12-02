@@ -1,7 +1,6 @@
 #include "blo_SharkASnack.h"
-
 #include "mj/mj_game_list.h"
-
+#include "bn_sound_items.h"
 #include "bn_regular_bg_items_blo_ocean_bg.h"
 
 namespace
@@ -30,6 +29,8 @@ namespace blo
                                                                                        _shark(_make_shark(recommended_difficulty_level(completed_games, data), data)),
                                                                                        _background(bn::regular_bg_items::blo_ocean_bg.create_bg())
     {
+        // Play background music
+        play_sound(bn::sound_items::blo_music, completed_games, data);
     }
 
     bn::string<16> blo_SharkASnack::title() const
