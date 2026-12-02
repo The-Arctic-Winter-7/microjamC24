@@ -1,0 +1,7 @@
+https://opengameart.org/content/cannon-fire
+
+CC0 License
+
+A cannon (ship or otherwise) firing.
+
+For our games, this sound plays when the user fires a shot.

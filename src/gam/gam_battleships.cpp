@@ -5,6 +5,7 @@
 #include "mj_difficulty_level.h"
 #include "mj_game_data.h"
 #include "mj_game.h"
+#include "bn_sound_items.h"
 
 namespace {
     constexpr bn::string_view code_credits[] = {"Garrett Fiorito", "Samuel Hyrych Zherzdyev"};
@@ -34,6 +35,9 @@ namespace gam {
     _game_selector(0, 0),
     _game_background(bn::regular_bg_items::gam_grid.create_bg(0, 0))
   {
+
+    play_sound(bn::sound_items::gam_ocean, completed_games, data);
+    
     mj::difficulty_level difficulty = recommended_difficulty_level(completed_games, data);
 
         if(difficulty == mj::difficulty_level::EASY) {
@@ -86,8 +90,14 @@ namespace gam {
       _game_selector.update(_game_grid.columns(), _game_grid.rows());
 
       if(bn::keypad::a_pressed()) {
-        _game_grid.fire(_game_selector.column(), _game_selector.row());
-      }
+            // Play the cannon sound for every shot unless the audio is muted
+            if(!data.muted) {
+                bn::sound_items::gam_cannon.play();
+            }
+
+            // Fire at the currently selected grid cell
+            _game_grid.fire(_game_selector.column(), _game_selector.row());
+       }
 
       // Show only the currently selected cell and all cells of sunk ships
       _game_grid.update_visibility(_game_selector.column(), _game_selector.row());
