@@ -35,7 +35,7 @@ namespace vct
         play_sound(bn::sound_items::vct_bgm, completed_games, data);
     }
 
-    //Game title/ the instructions to give to the player
+    //Game title/ the instructions to give to the player, weird instructions keeping it 16 letters
     bn::string<16> vct_fish_bait::title() const 
     {
         return "Hit the buttons!";
