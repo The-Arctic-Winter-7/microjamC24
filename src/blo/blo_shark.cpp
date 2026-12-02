@@ -42,6 +42,10 @@ namespace blo
         // Check if the fakeout period ended
         bool fakeout_complete = _frames >= _fakeout_start + _fakeout_length;
 
+        //
+        // Manage Emerge Stages of Shark and Seal
+        //
+
         // If the emerging stage hasn't started, hide the shark
         if (framesSinceEmerge < 0)
         {
@@ -50,19 +54,16 @@ namespace blo
         else if (isSealFakeout()) // High difficulty only
         {
             // Hide shark during seal rounds
-            _emerge_stage = 0;
+            _emerge_stage = 4;
             _sprite.set_visible(false);
 
             // Show seal and play animation once
             _seal_sprite.set_visible(true);
 
             // Play seal emerging sound
-            bool _seal_sound_played = false;
-
-            if (!_seal_sound_played) // Avoid having the sound effect be called every frame
+            if (framesSinceEmerge == 0) // Avoid having the sound effect be called every frame
             {
                 bn::sound_items::blo_seal.play();
-                _seal_sound_played = true;
             }
 
             if (!_seal_animation.done())
@@ -70,8 +71,12 @@ namespace blo
                 _seal_animation.update();
             }
 
-            // Seal has the same window as the shark
-            if (framesSinceEmerge >= framesPerStage * 2 + _window)
+            //
+            // Checks if the frames since emerge started is greater
+            // than the max it can be for the hit window
+            // (framesPerStage * 2 is just to buffer the frames out to the correct counter)
+            bool seal_round_over = framesSinceEmerge >= framesPerStage * 2 + _window;
+            if (seal_round_over)
             {
                 _seal_sprite.set_visible(false);
 
@@ -116,7 +121,7 @@ namespace blo
             }
         }
 
-        if (_emerge_stage == 0)
+        if (_emerge_stage == 0 || _emerge_stage == 4) // Shark is either fully submerged or its a seal round
         {
             // Hide shark sprite at emergence level 0
             _sprite.set_visible(false);
@@ -127,48 +132,47 @@ namespace blo
             // Set the shark sprite to use the first frame in the animation
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 0);
             _sprite.set_visible(true);
-
-            // Play sound for emerge stage 1
-            bool _stage_1_sound_played = false;
-
-            if (!_stage_1_sound_played) // Avoid having the sound effect be called every frame
-            {
-                bn::sound_items::blo_shark1.play();
-                _stage_1_sound_played = true;
-            }
         }
         else if (_emerge_stage == 2)
         {
             // Set the shark sprite to use the second frame in the animation
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 1);
             _sprite.set_visible(true);
-
-            // Play sound for emerge stage 2
-            bool _stage_2_sound_played = false;
-
-            if (!_stage_2_sound_played) // Avoid having the sound effect be called every frame
-            {
-                bn::sound_items::blo_shark2.play();
-                _stage_2_sound_played = true;
-            }
         }
         else
         {
             // Set the shark sprite to use the third frame in the animation
             _sprite.set_tiles(bn::sprite_items::blo_shark.tiles_item(), 2);
             _sprite.set_visible(true);
+        }
 
-            // Play sound for emerge stage 3
-            bool _stage_3_sound_played = false;
-
-            if (!_stage_3_sound_played) // Avoid having the sound effect be called every frame
+        //
+        // Check which sound to play for each emerge stage
+        //
+        if (_emerge_stage != _last_emerge_stage)
+        {
+            if (_emerge_stage == 1)
+            {
+                bn::sound_items::blo_shark1.play();
+            }
+            else if (_emerge_stage == 2)
+            {
+                bn::sound_items::blo_shark2.play();
+            }
+            else if (_emerge_stage == 3)
             {
                 bn::sound_items::blo_shark3.play();
-                _stage_3_sound_played = true;
+            }
+            else if (_emerge_stage == 4)
+            {
+                bn::sound_items::blo_seal.play();
             }
         }
+
+        _last_emerge_stage = _emerge_stage;
     }
 
+    // Function to tell SharkASnack the
     void shark::bonk()
     {
         if (isSealFakeout())

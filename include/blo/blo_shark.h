@@ -59,5 +59,6 @@ namespace blo
         bool _bonked = false;
         int _frames = 0;
         int _emerge_stage = 0;
+        int _last_emerge_stage = 0;
     };
 }
