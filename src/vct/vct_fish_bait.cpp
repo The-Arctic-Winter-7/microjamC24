@@ -1,6 +1,7 @@
 #include "vct_fish_bait.h"
 
 #include "mj/mj_game_list.h"
+#include "bn_sound_items.h"
 
 //Game credits
 namespace
@@ -31,6 +32,7 @@ namespace vct
         //is what seems to work for my game, so I'll stick with it. (I know this isn't how
         //it's supposed to be done, but this was really confusing)
     {
+        play_sound(bn::sound_items::vct_bgm, completed_games, data);
     }
 
     //Game title/ the instructions to give to the player
