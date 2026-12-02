@@ -1,5 +1,8 @@
 #include "vct_player.h"
+
 #include <bn_keypad.h>
+#include "bn_sound_items.h"
+
 #include "bn_sprite_items_vct_angler.h"
 #include "bn_sprite_items_vct_a.h"
 #include "bn_sprite_items_vct_b.h"
@@ -125,6 +128,7 @@ void player::qte(bn::random& random) {
         //Checks for the correctly pressed button (removed this by accident during a test)
         if (pressed == _max[_pressed])
         {
+            bn::sound_items::vct_button.play();
             _sprite.set_y(_sprite.y() - _reel);//Reels the fish up one chunk (Note, Butanos Y axis is flipped)
             _pressed++;
 
