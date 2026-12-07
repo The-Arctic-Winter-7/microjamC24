@@ -1,0 +1,10 @@
+- The link to the audio on OpenGameArt
+    https://opengameart.org/content/bombexplosion8bit
+    Specifically the file: 8bit_bomb_explosion.wav (renamed to aab_explosion.wav)
+
+- The text "CC0 License"
+
+- The description of the file from OpenGameArt
+    Title: bomb_explosion_8bit
+    Author: Luke.RUSTLTD
+    8-bit bomb explosion sound effect licensed under CC0 (Public Domain).
