@@ -34,7 +34,7 @@ namespace blo
         _frames++;
 
         // Check how long we have to pop the shark out of the water
-        int frames_since_emerge = _frames - _emerge_start;
+        int frames_since_emerge = _frames - _emerge_start; // Starts at -180 and raises by 1 each frame
 
         // If the emerging stage hasn't started, hide the shark
         if (frames_since_emerge < 0)
@@ -116,6 +116,7 @@ namespace blo
         if (show)
         {
             // Loop through the animation frames
+            // % wraps the count back to 0 so the frame always stays 0 or 1
             int frame = (_prompt_timer / prompt_frame_length) % prompt_frame_count;
             _prompt_sprite.set_tiles(bn::sprite_items::blo_press_a.tiles_item(), frame);
 
@@ -133,53 +134,55 @@ namespace blo
 
     void shark::_update_shark_round(int frames_since_emerge)
     {
+        // t = frames left over after the phases we've already finished
         int t = frames_since_emerge;
         const int fast_build_up = fast_frames_per_stage * 2;
 
         // Slow build-up the first time
         if (t < frames_per_stage)
         {
-            _emerge_stage = stage::peeking;
+            _emerge_stage = stage::peeking; // first 30 frames
             return;
         }
         if (t < frames_per_stage * 2)
         {
-            _emerge_stage = stage::rising;
+            _emerge_stage = stage::rising; // next 30 frames
             return;
         }
-        t -= frames_per_stage * 2;
+        t -= frames_per_stage * 2; // slow build-up done, t restarts at 0
 
         // Each fakeout: duck down, move, then re-emerge faster
         for (int i = 0; i < _fakeout_count; ++i)
         {
             if (t < _fakeout_length)
             {
-                _emerge_stage = stage::submerged;
-                _sprite.set_position(_fakeout_positions[i]);
+                _emerge_stage = stage::submerged;            // hide underwater
+                _sprite.set_position(_fakeout_positions[i]); // move to the next spot
                 return;
             }
-            t -= _fakeout_length;
+            t -= _fakeout_length; // duck phase done
 
             if (t < fast_frames_per_stage)
             {
-                _emerge_stage = stage::peeking;
+                _emerge_stage = stage::peeking; // fast peek
                 return;
             }
             if (t < fast_build_up)
             {
-                _emerge_stage = stage::rising;
+                _emerge_stage = stage::rising; // fast rise
                 return;
             }
-            t -= fast_build_up;
+            t -= fast_build_up; // this fakeout done, t restarts for the next one
         }
 
-        // Fully emerged for the hit window, then the snack is stolen
+        // All fakeouts done: shark is up and the player has _window frames to hit A
         if (t < _window)
         {
             _emerge_stage = stage::emerged;
         }
         else
         {
+            // Too slow: the shark dives and steals the snack
             _emerge_stage = stage::submerged;
             _snack_stolen = true;
         }
