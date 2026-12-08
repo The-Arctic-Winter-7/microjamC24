@@ -9,7 +9,7 @@ namespace
     constexpr bn::string_view code_credits[] = { "Moratsu", "Raul" };
     constexpr bn::string_view graphics_credits[] = { "Moratsu", "Raul" };
     constexpr bn::string_view sfx_credits[] = {""};
-    constexpr bn::string_view music_credits[] = {""};
+    constexpr bn::string_view music_credits[] = {"Joth"};
 }
 
 MJ_GAME_LIST_ADD(vct::vct_fish_bait)
