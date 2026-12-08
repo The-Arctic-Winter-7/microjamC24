@@ -8,8 +8,8 @@
 // Microjam credits to be displayed from this microgame
 namespace
 {
-   constexpr bn::string_view code_credits[] = {"TheArcticWinter, crex424"};
-   constexpr bn::string_view graphics_credits[] = {"TheArcticWinter", "crex424"};
+   constexpr bn::string_view code_credits[] = {"Esteban Brito", "Campbell Rex"};
+   constexpr bn::string_view graphics_credits[] = {"Esteban Brito", "Campbell Rex"};
    constexpr bn::string_view sfx_credits[] = {"Luke.RUSTLTD"};
    constexpr bn::string_view music_credits[] = {"emanresU"};
 }
