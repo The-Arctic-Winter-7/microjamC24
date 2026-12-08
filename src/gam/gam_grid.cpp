@@ -44,7 +44,7 @@ namespace gam {
                   column = rng.get_int(_grid_columns);
                   row = rng.get_int(_grid_rows - size + 1);
               }
-              if (occupied(column, row, size, horizontal))
+              if (!occupied(column, row, size, horizontal))
               {
                   _ships.push_back(gam_ship(size, horizontal, column, row));
                   return;
