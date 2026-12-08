@@ -9,8 +9,6 @@
 #include <bn_backdrop.h>
 #include <bn_color.h>
 #include <bn_keypad.h>
-#include <bn_fixed_point.h>
-// Tutor debug
 #include "bn_sprite_items_mj_diver.h"
 
 namespace mj {
@@ -53,8 +51,9 @@ chooser_scene::chooser_scene(core& core) :
             _game_names.push_back(title);
             text_generator.generate({X_START, y}, title, _game_name_sprites);
             y += LINE_HEIGHT;
+            game.reset(); // Clear game before next iteration so we don't have to allocate two at once
+            // TODO: explore how to properly set up unique_ptr so it gets only made within the loop scope
         }
-        game.reset();
     }
 
 [[nodiscard]] bn::optional<scene_type> chooser_scene::update() {

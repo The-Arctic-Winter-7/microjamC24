@@ -1,87 +1,102 @@
 #include "vct_player.h"
 #include <bn_keypad.h>
 #include "bn_sprite_items_vct_angler.h"
-#include "bn_sound_items.h"
+#include "bn_sprite_items_vct_a.h"
+#include "bn_sprite_items_vct_b.h"
+#include "bn_sprite_items_vct_l.h"
+#include "bn_sprite_items_vct_r.h"
 
 namespace vct {
 
 //Basic player constructor, all inital values go here
-player::player(bn ::fixed_point starting_position, int button_count) :
+player::player(bn ::fixed_point starting_position, int difficulty) :
     _sprite(bn::sprite_items::vct_angler.create_sprite(starting_position)),
-    _length(button_count)
+    _angler(bn::create_sprite_animate_action_forever(
+        _sprite,
+        10,
+        bn::sprite_items::vct_angler.tiles_item(),
+        0, 1, 2, 3)),
+    _level(difficulty)
 {}
 
 //Updates the player on screen
-void player::update(bn::random& random, const bn::sprite_text_generator& text_generator) {
-    qte(random, text_generator);
+void player::update(bn::random& random) {
+    qte(random);
+    _angler.update();
 }
 
 //Win condition
 bool player::qte_complete() const
 {
-    return _pressed >= _length;
+    return _sprite.y() < MIN_Y; //remember the inverse y axis
 }
 
 //This handles the games actual QTE event
-void player::sequence(bn::random& random, const bn::sprite_text_generator& text_generator)
+void player::sequence(bn::random& random)
 {
     _words.clear(); //Words MUST be cleared
     _pressed = 0; //Initializes the start of the game with 0 currently pressed buttons
 
 
-    //Max_x - Min_X is so that I can get the full length of the screen. Since it'd be
-    //120 - (-120) = 240. Which would be the ful length of the screen.
-    //Then 240/8 to split the screen into _length sections
-    //Then the x of each letter will be sitting in the border between each section
-    //So the button starts at the left of the screen, Min_x, and increments every 1/_length of the screen
-    //for each new button.
-    int size = (MAX_X - MIN_X) / (_length + 1); //since it start at 0
-    int x = MIN_X + size;
+    //Max_X - Min_X = screen length. (Spaced out evenly across the screen in 4 sections)
+    int spacing = (MAX_X - MIN_X) / 4;
+    int x = MIN_X + spacing;
 
-    for(int i = 0; i < _length; i++)
+    //Returns the distance the fish is reeled (by a 8th of the screen)
+    _reel = (MAX_Y - MIN_Y) / 8;
+
+    for(int i = 0; i < _buttons; i++)
     {
+        int frame = 0;
+        if(i == 0)
+        {
+            frame = 1;
+        }
+
         //Assigns index i of the max letters vector a random number, which then gets assigned
         //as a button
         _max[i] = random.get_int(4);
 
         if (_max[i] == 0)
         {
-            text_generator.generate(x, 50, "A", _words);
+            _words.push_back(bn::sprite_items::vct_a.create_sprite(x, 50, frame));
         }
         else if (_max[i] == 1)
         {
-            text_generator.generate(x, 50, "B", _words);
+            _words.push_back(bn::sprite_items::vct_b.create_sprite(x, 50, frame));
         }
         else if (_max[i] == 2)
         {
-            text_generator.generate(x, 50, "L", _words);
+            _words.push_back(bn::sprite_items::vct_l.create_sprite(x, 50, frame));
         }
         else if (_max[i] == 3)
         {
-            text_generator.generate(x, 50, "R", _words);
+            _words.push_back(bn::sprite_items::vct_r.create_sprite(x, 50, frame));
         }
 
-        x += size; //For each iteration of the for loop, the next word will move another 1/_length of the screen over
+        x += spacing; //For each iteration of the for loop, the next word will move another 1/_length of the screen over
     }
 }
 
 //This handles the player input for the QTE
-void player::qte(bn::random& random, const bn::sprite_text_generator& text_generator) {
-    
-    //This if block is REQUIRED. The bool checks if the game started, if not it toggles to true
+void player::qte(bn::random& random) {
+
+    //This if block is REQUIRED. Bool checks game started, if not, toggles true
     //and blocks the game from being able to be ran WHILE the game is currently running.
-    //This was a big issue when testing because the qte words would rapidly change since the game
-    //started over and over again.
     if(!_started)
     {
-        sequence(random, text_generator);
+        sequence(random);
         _started = true;
     }
 
-    //If the amount of pressed buttons meets the required amount, return to end early
-    if(_pressed >= _length)
+    _sprite.set_y(_sprite.y() + (bn::fixed(_level)/60));//Makes the fish sink based on difficulty
+                                                        //(After countless tests, 60 was the perfect number
+                                                        //to stabilize difficulty)
+
+    //Prevents the fish from leaving frame if the player is too slow
+    if(_sprite.y() > MAX_Y)
     {
-        return;
+        _sprite.set_y(MAX_Y);
     }
 
     int pressed = -1;   //-1 means nothing pressed (default value since 0 is a button)
@@ -104,17 +119,54 @@ void player::qte(bn::random& random, const bn::sprite_text_generator& text_gener
         pressed = 3;
     }
 
-    //After passing a QTE, hides the letter (WILL NEED TO BE CHANGED, THIS IS A PLACEHOLDER FEATURE)
+    //After passing a QTE, moves onto the next and highlights that sprite (moves onto next sprite frame)
     if (pressed != -1)
     {
+        //Checks for the correctly pressed button (removed this by accident during a test)
         if (pressed == _max[_pressed])
         {
-            _words[_pressed].set_visible(false);//Makes the pressed letter invisible, so the player knows they pressed the correct one
-            _pressed++;} 
-        else {
-            sequence(random, text_generator);//Backdoor logic. If the player misses, 
-                                             //reset the game (gives newly randomized letters as well)
-                                             //(permanent feature, but needs to be revamped with the if block)
+            _sprite.set_y(_sprite.y() - _reel);//Reels the fish up one chunk (Note, Butanos Y axis is flipped)
+            _pressed++;
+
+            //After all 3 buttons are pressed, spawn a new batch
+            if (_pressed == _buttons)
+            {
+                sequence(random);   //If the player gets 3 presses correct, 
+                                                    //gives a new batch of letters to press
+            }
+
+            //As long as there are still buttons to be pressed, this else statement always runs
+            else
+            {
+                //Goes through all 3 buttons and only the current one gets frame 1
+                for(int i = 0; i < 3; i++)
+                {
+                    int frame = 0;
+
+                    if(i == _pressed)
+                    {
+                        frame = 1;
+                    }
+
+
+                    if (_max[i] == 0)
+                    {
+                        _words[i].set_tiles(bn::sprite_items::vct_a.tiles_item(), frame);
+                    }
+                    else if (_max[i] == 1)
+                    {
+                        _words[i].set_tiles(bn::sprite_items::vct_b.tiles_item(), frame);
+                    }
+                    else if (_max[i] == 2)
+                    {
+                        _words[i].set_tiles(bn::sprite_items::vct_l.tiles_item(), frame);
+                    }
+                    else if (_max[i] == 3)
+                    {
+                        _words[i].set_tiles(bn::sprite_items::vct_r.tiles_item(), frame);
+                    }
+                }
+            }
         }
     }
 }
