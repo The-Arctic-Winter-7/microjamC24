@@ -36,6 +36,7 @@ namespace bnc {
         bool _whale_collision = false;
         bn::fixed _distance_difference = 30; //Measures difference of x, y points between squid and whale
         bn::sprite_ptr _whale;
+        bn::sprite_animate_action<4> _whale_action;
         bn::rect _whale_hit_box;
         bn::fixed _whale_speed;
         bn::size _whale_size;

@@ -27,16 +27,4 @@ namespace bnc {
         }
     }
 
-
-    
-
-    // bn::sprite_ptr _bubble_animation = bn::sprite_items::bnc_bubble.create_sprite();
-    // _bubble_animation.set_tiles(bn::sprite_items::bnc_bubble.tiles_item(), 3);
-
-    // bn::sprite_animate_action<12> animation = bn::create_sprite_animate_action_forever(
-    //         _bubble_animation,
-    //             10, 
-    //             bn::sprite_items::bnc_bubble.tiles_item(),
-    //         0,1,2,3,4,5,6,5,4,3,2,1
-    //     );
     }

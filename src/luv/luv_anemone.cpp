@@ -20,6 +20,7 @@ namespace luv {
         return _bounding_box;
     };
 
+    //Update the anemone's animation
     void luv::luv_anemone::_update_animation()
     {
         _sprite_action.update();

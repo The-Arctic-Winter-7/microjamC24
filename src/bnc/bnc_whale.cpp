@@ -11,8 +11,15 @@
 
 namespace bnc{
 
+    constexpr int WHALE_ANIMATION_SPEED = 10;
+
     Whale::Whale(bn::fixed x, bn::fixed y, bn::fixed speed) :
     _whale(bn::sprite_items::bnc_whale.create_sprite(x, y)),
+    _whale_action(bn::create_sprite_animate_action_forever(
+        _whale, 
+        WHALE_ANIMATION_SPEED,
+        bn::sprite_items::bnc_whale.tiles_item(),
+    0, 1, 2, 3)),
     _whale_hit_box(create_bounding_box(_whale, WHALE_SIZE)),
     _whale_speed(speed), _whale_size(WHALE_SIZE)
     {}
@@ -49,6 +56,9 @@ namespace bnc{
 
     //updates hit box and position of the whale continuously
     void Whale::update(Squid& squid) {
+
+        _whale_action.update();
+
         if(_whale.x() < squid.get_position().x()){
             _whale.set_x(_whale.x() + _whale_speed);
         }

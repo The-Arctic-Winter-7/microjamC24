@@ -1,6 +1,7 @@
 #pragma once 
 
 #include <bn_regular_bg_ptr.h>
+#include "bn_sound_items.h"
 
 #include "mj/mj_game.h"
 #include "bnc/bnc_squid.h"
@@ -75,7 +76,7 @@ namespace bnc {
         Squid _squid;
 
         //whale vector
-        static constexpr int MAX_WHALES = 9;
+        static constexpr int MAX_WHALES = 5;
 
         static constexpr int MAX_BUBBLES = 6;
 
@@ -91,7 +92,10 @@ namespace bnc {
         // Returns progressively more whales the harder the difficulty
         int _whale_increase(mj::difficulty_level difficulty);
 
-        //timer that will indicate when the game starts
-        int timer;
+        //timer for bubble sounds
+        int _bubble_timer = 60;
+
+        //timer for whales before chasing
+        int _whale_timer = 50;
     };
 }

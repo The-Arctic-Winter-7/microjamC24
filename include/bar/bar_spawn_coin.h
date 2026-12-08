@@ -2,8 +2,7 @@
 
 #include <bn_vector.h>
 
-#include "bar/bar_coin.h"
-#include "bar/bar_player.h"
+#include "bar_coin.h"
 #include "bar_constants.h"
 
 namespace bar {

@@ -4,9 +4,9 @@
 #include <bn_display.h>
 #include <bn_sprite_animate_actions.h>
 
-#include "mj/mj_game.h"
+#include "mj_game.h"
 
-#include "bar/bar_create_bounding_box.h"
+#include "bar_create_bounding_box.h"
 
 #include "bn_sprite_items_bar_coin.h"
 

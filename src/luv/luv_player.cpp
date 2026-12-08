@@ -8,42 +8,37 @@ namespace luv
     /**
      * player constructor
      */
-    luv_player::luv_player(bn::fixed_point starting_position, bn::fixed speed) 
-    : _sprite(bn::sprite_items::luv_fish.create_sprite(starting_position)),
-        _sprite_action(bn::create_sprite_animate_action_forever(
-            _sprite, 
-            10, 
-            bn::sprite_items::luv_fish.tiles_item(), 
-            0, 1, 2, 3)),
-        _speed(speed),
-        _size({16, 16}),
-        _bounding_box(generate_bounding_box(_sprite, _size))
+    luv_player::luv_player(bn::fixed_point starting_position, bn::fixed speed)
+        : _sprite(bn::sprite_items::luv_fish.create_sprite(starting_position)),
+          _sprite_action(bn::create_sprite_animate_action_forever(
+              _sprite,
+              10,
+              bn::sprite_items::luv_fish.tiles_item(),
+              0, 1, 2, 3)),
+          _speed(speed),
+          _size({16, 16}),
+          _bounding_box(generate_bounding_box(_sprite, _size))
     {
     }
 
     void luv_player::update()
     {
         _update_position();
-        
+
+        // Update the player fish's animamtion when using the keypad
         if (bn::keypad::any_held())
         {
             _update_animation();
         }
 
-        //X-axis scroll logic
-        if (_sprite.x() > MAX_X) {
+        // X-axis scroll logic
+        if (_sprite.x() > MAX_X)
+        {
             _sprite.set_x(MIN_X);
         }
-        if (_sprite.x() < MIN_X) {
+        if (_sprite.x() < MIN_X)
+        {
             _sprite.set_x(MAX_X);
-        }
-
-        //Y-axis scroll logic
-        if (_sprite.y() > MAX_Y) {
-            _sprite.set_y(MIN_Y);
-        }
-        if (_sprite.y() < MIN_Y) {
-            _sprite.set_y(MAX_Y);
         }
     }
 
@@ -59,8 +54,9 @@ namespace luv
         _bounding_box = generate_bounding_box(_player_sprite, _player_size);
     };
 
-    //Set the player speed
-    void luv_player::set_speed(bn::fixed _player_speed) {
+    // Set the player speed
+    void luv_player::set_speed(bn::fixed _player_speed)
+    {
         _speed = _player_speed;
     };
 
@@ -84,10 +80,9 @@ namespace luv
         if (bn::keypad::down_held())
         {
             _sprite.set_y(_sprite.y() + _speed);
-            
         }
 
-        //Update the bounding box
+        // Update the bounding box
         set_bounding_box(_sprite, _size);
     }
 
@@ -96,26 +91,30 @@ namespace luv
      */
     void luv::luv_player::_update_animation()
     {
-        
+
         if (bn::keypad::left_held())
         {
             _sprite.set_horizontal_flip(true);
             _sprite_action.update();
         }
-        else  if (bn::keypad::right_held())
+        else if (bn::keypad::right_held())
         {
             _sprite.set_horizontal_flip(false);
             _sprite_action.update();
-        } else {
+        }
+        else
+        {
             _sprite_action.update();
         }
     }
 
-    bn::fixed luv::luv_player::get_player_x() {
+    bn::fixed luv::luv_player::get_player_x()
+    {
         return _sprite.x();
     };
 
-    bn::fixed luv::luv_player::get_player_y() {
+    bn::fixed luv::luv_player::get_player_y()
+    {
         return _sprite.y();
     };
 

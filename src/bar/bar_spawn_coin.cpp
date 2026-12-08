@@ -1,4 +1,4 @@
-#include "bar/bar_spawn_coin.h"
+#include "bar_spawn_coin.h"
 
 namespace bar
 {

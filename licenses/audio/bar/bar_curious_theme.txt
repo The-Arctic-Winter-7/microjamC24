@@ -1,0 +1,7 @@
+https://opengameart.org/content/8-bit-curious-theme
+
+CC0 License
+
+Another loopable 8-bit theme I made using FamiStudio. I aimed for a sort of 'playfully mysterious' vibe. 
+You can download it as a WAV, Ogg, or FLAC file, and I've also included the FamiStudio project file (as a zipped folder); feel free to modify and edit it. 
+If you use this music, or you have any feedback, I'd be happy to hear about it.

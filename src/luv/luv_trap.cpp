@@ -17,7 +17,7 @@ namespace luv {
 
     }
     
-    //Get the trap anemone bounding box
+    //Get the trap jellyfish bounding box
      bn::rect luv_trap::get_bounding_box() {
         return _bounding_box;
     };

@@ -7,7 +7,7 @@
 #include "bnc/bnc_squid.h"
 #include "bnc/bnc_whale.h"
 #include <bn_log.h>
-
+#include "bn_sound_items.h"
 #include "bn_regular_bg_items_bnc_ocean_bg.h"
 
 
@@ -17,8 +17,8 @@ namespace
 {
     constexpr bn::string_view code_credits[] = { "Brook Carter", "Cristian Rosas B." };
     constexpr bn::string_view graphics_credits[] = { "Brook Carter", "Cristian Rosas B." };
-    constexpr bn::string_view sfx_credits[] = {""};
-    constexpr bn::string_view music_credits[] = {""};
+    constexpr bn::string_view sfx_credits[] = {"BMacZero"};
+    constexpr bn::string_view music_credits[] = {"MintoDog"};
 }
 
 // Macros used to add game to game list
@@ -46,16 +46,14 @@ namespace bnc
         _squid(bn::fixed_point(X_START, Y_START), SPEED),
         _background(bn::regular_bg_items::bnc_ocean_bg.create_bg())    {
 
+        play_sound(bn::sound_items::bnc_music, completed_games, data);
+
         for(int i = 0; i <_whale_increase(recommended_difficulty_level(completed_games, data)); i++) {
             _whale_vector.push_back(Whale(
             data.random.get_unbiased_fixed(MIN_X, MAX_X),
             data.random.get_unbiased_fixed(MIN_Y, MAX_Y),
             WHALE_SPEED));
 
-            // TODO: 
-            // If whales are too close, relocate them
-            // As of now, this if statement breaks the game
-            // Not sure where I went wrong and need feedback
             if(_whale_vector[i].is_too_close(_squid)) {
                 BN_LOG("whale too close");
                 _whale_vector.pop_back();
@@ -117,18 +115,32 @@ mj::game_result bnc_squid_escape::play([[maybe_unused]] const mj::game_data& dat
             //update the vector to move upwards randomly
             _bubble_vector[i].update();
         }
+
+        _bubble_timer--;
+
+        if(_bubble_timer == 0){
+        bn::sound_items::bnc_bubble.play();
+            _bubble_timer = 60;
+        }
+
         //add another boolean for individual sharks
         bool _caught_squid = false;
-        
-        //add the for loop to loop over enemies
-        for(int i = 0; i< _whale_vector.size(); i++){
-            //update the vector to the players location using the index
-            _whale_vector[i].update(_squid);
 
-            if(_whale_vector[i].get_whale_collision()) {
-                _caught_squid = true;
+        //whale timer to freeze whales before they chase the player
+        if(_whale_timer > 0){
+            _whale_timer--;
+        } else {
+            //add the for loop to loop over enemies
+            for(int i = 0; i< _whale_vector.size(); i++){
+                //update the vector to the players location using the index
+                _whale_vector[i].update(_squid);
+
+                if(_whale_vector[i].get_whale_collision()) {
+                    _caught_squid = true;
+                }
             }
         }
+        
         mj::game_result result(victory() || _caught_squid, false);
         return result;
 }
