@@ -37,10 +37,10 @@ class player {
         bn::sprite_animate_action<4> _angler;
         
         //Where the integers value for the buttons are stored, and the max that are able to be stored
-        int _max[3];   
+        int _storage[3];   
 
         //Max amount of buttons ON SCREEN
-        int _buttons = 3;
+        int _maxbuttons = 3;
         
         //Roughly how many buttons needed to be pressed for this round (scaled based on difficulty)
         int _level;
@@ -49,13 +49,13 @@ class player {
         int _reel;
 
         //The amount of currently correctly pressed keys
-        int _pressed = 0;        
+        int _correct = 0;        
         
         //Whether the game has started ()
         bool _started = false;   
                          
         //The vector that contains the text sprits on screen
-        bn::vector<bn::sprite_ptr, 16> _words;  
+        bn::vector<bn::sprite_ptr, 16> _words;
 
         //This handles the player input for the QTE
         void qte(bn::random& random);
