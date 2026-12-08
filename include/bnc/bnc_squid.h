@@ -1,5 +1,7 @@
 #pragma once
 
+#include <bn_sprite_animate_actions.h>
+
 #include <bn_sprite_ptr.h>
 #include <bn_fixed.h>
 #include <bn_fixed_point.h>
@@ -40,12 +42,13 @@ namespace bnc {
         private:
         // The sprite to display the player
         bn::sprite_ptr _sprite;
+        bn::sprite_animate_action<6> _squid_action;
         bn::rect _squid_hit_box;    
         bn::fixed _speed;
 
         //direction number for the squid sprite to change
         // depending on what keypad is pushed
-        int _direction;
+        int _direction = 0;
 
         /**
          * Reads from the d-pad and moves the player by one frame accordingly.

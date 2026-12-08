@@ -6,9 +6,16 @@
 #include "bn_sprite_items_bnc_squid_down.h"
 
 namespace bnc {
+
+    constexpr int SQUID_ANIMATION_SPEED = 10;
     //player constructor
     Squid::Squid(bn::fixed_point starting_position, bn::fixed speed) :
         _sprite(bn::sprite_items::bnc_squid_right.create_sprite(starting_position)),
+        _squid_action(bn::create_sprite_animate_action_forever(
+        _sprite, 
+        SQUID_ANIMATION_SPEED,
+        bn::sprite_items::bnc_squid_right.tiles_item(),
+            0, 1, 2, 3, 4, 5)),
         _speed(speed)
         {}
 
@@ -32,6 +39,8 @@ namespace bnc {
 
     void Squid::update(){
         _update_position();
+
+        _squid_action.update();
         //If player tries to go out of bounds, prevent player from going out of bounds
         //If player moves too far right
         if(_sprite.x() > MAX_X) {
@@ -69,28 +78,48 @@ namespace bnc {
         //add direction checker
         if(bn::keypad::left_held()) {
             if (_direction != 1){
-                _sprite = bn::sprite_items::bnc_squid_left.create_sprite(_sprite.x(), _sprite.y());
+                _squid_action = bn::create_sprite_animate_action_forever(
+                    _sprite, 
+                    SQUID_ANIMATION_SPEED,
+                    bn::sprite_items::bnc_squid_left.tiles_item(),
+                        0, 1, 2, 3, 4, 5
+                    );
                 _direction = 1;
             }
             _sprite.set_x(_sprite.x() - _speed);
         }
         if(bn::keypad::right_held()) {
             if (_direction != 0){
-                _sprite = bn::sprite_items::bnc_squid_right.create_sprite(_sprite.x(), _sprite.y());
+                _squid_action = bn::create_sprite_animate_action_forever(
+                    _sprite, 
+                    SQUID_ANIMATION_SPEED,
+                    bn::sprite_items::bnc_squid_right.tiles_item(),
+                        0, 1, 2, 3, 4, 5
+                    );
                 _direction = 0;
             }
             _sprite.set_x(_sprite.x() + _speed);
         }
         if(bn::keypad::up_held()) {
             if (_direction != 2){
-                _sprite = bn::sprite_items::bnc_squid_up.create_sprite(_sprite.x(), _sprite.y());
+                _squid_action = bn::create_sprite_animate_action_forever(
+                    _sprite, 
+                    SQUID_ANIMATION_SPEED,
+                    bn::sprite_items::bnc_squid_up.tiles_item(),
+                        0, 1, 2, 3, 4, 5
+                    );
                 _direction = 2;
             }
             _sprite.set_y(_sprite.y() - _speed);
         }
         if(bn::keypad::down_held()) {
             if (_direction != 4){
-                _sprite = bn::sprite_items::bnc_squid_down.create_sprite(_sprite.x(), _sprite.y());
+                _squid_action = bn::create_sprite_animate_action_forever(
+                    _sprite, 
+                    SQUID_ANIMATION_SPEED,
+                    bn::sprite_items::bnc_squid_down.tiles_item(),
+                        0, 1, 2, 3, 4, 5
+                    );
                 _direction = 4;
             }
             _sprite.set_y(_sprite.y() + _speed);

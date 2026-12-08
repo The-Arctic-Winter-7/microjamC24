@@ -12,7 +12,7 @@
 #include "mj/mj_title_backdrop_1.h"
 
 #include "bn_sound_items.h"
-#include "bn_sprite_items_mj_small_astro.h"
+#include "bn_sprite_items_mj_diver.h"
 
 namespace mj
 {
@@ -23,7 +23,7 @@ namespace mj
         constexpr int title_frames = 128;
     }
 
-    title_scene::title_scene(core &core) : _cursor_sprite(bn::sprite_items::mj_small_astro.create_sprite(0, 0, 12)),
+    title_scene::title_scene(core &core) : _cursor_sprite(bn::sprite_items::mj_diver.create_sprite(0, 0, 0)),
                                            _affine_mat(bn::sprite_affine_mat_ptr::create()),
                                            _affine_mat_hbe(bn::sprite_affine_mat_attributes_hbe_ptr::create(_affine_mat, _affine_mat_attributes))
     {
@@ -205,7 +205,7 @@ namespace mj
             }
 
             _sprites_fade_action.emplace(fade_frames, 1);
-            _cursor_sprite.set_tiles(bn::sprite_items::mj_small_astro.tiles_item(), 13);
+            _cursor_sprite.set_tiles(bn::sprite_items::mj_diver.tiles_item(), 1);
             bn::sound_items::mj_confirm_option_sfx.play();
         }
     }

@@ -2,19 +2,20 @@
 #include "dna_player.h"
 
 #include "mj/mj_game_list.h"
+#include "bn_regular_bg_items_dna_background.h"
 
 namespace
 {
-    constexpr bn::string_view code_credits[] = { "kohumukini" };
+    constexpr bn::string_view code_credits[] = { "Kealii Ohumukini", "Angela Brown" };
     constexpr bn::string_view graphics_credits[] = { "" };
     constexpr bn::string_view sfx_credits[] = {""};
     constexpr bn::string_view music_credits[] = {""};
 
     bn::fixed enemy_speed(mj::difficulty_level difficulty) {
-        if (difficulty == mj::difficulty_level::EASY) return 3;
-        if (difficulty == mj::difficulty_level::NORMAL) return 6;
+        if (difficulty == mj::difficulty_level::EASY) return 2;
+        if (difficulty == mj::difficulty_level::NORMAL) return 4;
         
-        return 8;
+        return 6;
     }
 }
 
@@ -27,8 +28,8 @@ MJ_GAME_LIST_ADD_SFX_CREDITS(sfx_credits)
 namespace dna {
     static constexpr bn::point PLAYER_START = {-100, 0};
 
-    static constexpr int INITIAL_TIMER = 0; 
-    static constexpr int TIMER_OFFSET = 10;
+    static constexpr int INITIAL_TIMER = 30; 
+    static constexpr int TIMER_OFFSET = 8;
 
     dna_get_hooked::dna_get_hooked([[maybe_unused]] int completed_games, [[maybe_unused]] const mj::game_data& data) :
     mj::game("dna"), 
@@ -36,7 +37,8 @@ namespace dna {
     _timer(INITIAL_TIMER), 
     _hit(false), 
     _enemies(),
-    _enemy_speed(enemy_speed(recommended_difficulty_level(completed_games, data))) {}
+    _enemy_speed(enemy_speed(recommended_difficulty_level(completed_games, data))), 
+    _background(bn::regular_bg_items::dna_background.create_bg(0, 0)) {}
 
     bn::string<16> dna_get_hooked::title() const {
         return "DODGE!";
@@ -62,6 +64,9 @@ namespace dna {
         } 
 
         bn::erase_if(_enemies, [](const AquaticLife& e) { return e.is_offscreen(); });
+        // Geeks for Geeks Lambda Function - Erase If
+        //  If player has harpoon     Erase an enemy if (reference) aquatic life e's hitbox intersetcs the player's harpoon hitbox
+        if (_player.getHarpoon()) bn::erase_if(_enemies, [&](const AquaticLife& e) { return e.getHitbox().intersects(_player.getHarpoon()->getHitbox()); });
         
         mj::game_result result(_hit, false); 
         return result; 

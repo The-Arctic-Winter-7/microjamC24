@@ -25,14 +25,42 @@ namespace ugb {
         }
 
         namespace spawn {
-            static constexpr int MAX_ATTEMPTS = 10;
-            static constexpr int MIN_DISTANCE = 10;
+            static constexpr int MAX_ATTEMPTS = 20;
+            static constexpr int MIN_DISTANCE = 16;
             static constexpr int PADDING = 8;
+            static constexpr int PADDING_BOTTOM = PADDING + 6; // Some extra spacing so things don't spawn behind UI
 
             static constexpr int MIN_Y = constants::MIN_Y + PADDING;
-            static constexpr int MAX_Y = constants::MAX_Y - PADDING;
+            static constexpr int MAX_Y = constants::MAX_Y - PADDING_BOTTOM;
             static constexpr int MIN_X = constants::MIN_X + PADDING;
             static constexpr int MAX_X = constants::MAX_X - PADDING;
+
+            static constexpr int PLAYER_LEFT_MARGIN = -25;
+            static constexpr int PLAYER_RIGHT_MARGIN = 22;
+
+            static constexpr int DEFAULT_X_RANGE[2] = {MIN_X, MAX_X};
+            static constexpr int DEFAULT_Y_RANGE[2] = {MIN_Y, MAX_Y};
+
+            // X/Y coordinate ranges for each quadrant of the screen (giving player and UI some room)
+            // Top left, top right, bottom right, bottom left
+            static constexpr int SCREEN_QUADRANTS[4][2][2] = {
+                {
+                    {MIN_X, PLAYER_LEFT_MARGIN},
+                    {MIN_Y, 0}
+                },
+                {
+                    {PLAYER_RIGHT_MARGIN, MAX_X},
+                    {MIN_Y, 0}
+                }, 
+                {
+                    {PLAYER_RIGHT_MARGIN, MAX_X},
+                    {0, MAX_Y}
+                },
+                {
+                    {MIN_X, PLAYER_LEFT_MARGIN},
+                    {0, MAX_Y}
+                }
+            };
         }
 
         namespace score {
@@ -45,12 +73,12 @@ namespace ugb {
             static constexpr int INITIAL_X = 0;
             static constexpr int INITIAL_Y = 0;
             static constexpr int SPEED = 2;
+            static constexpr int ANIMATION_WAIT_FRAMES = 30; // Frames between sprite tile switches
         }
 
         namespace hook {
             static constexpr int MIN_Y = -64;
             static constexpr int MAX_Y = 64;
-            static constexpr int X_POSITIONS[] = {-72, 72, -100, 100, -44, 44};
         }
         
     }
