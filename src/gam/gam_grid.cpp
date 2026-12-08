@@ -101,7 +101,7 @@ namespace gam {
               for (int x : other_ship.x_coords()) {
                 for (int y : other_ship.y_coords()) {
                   if (i == x && first_row == y) {
-                    return false;
+                    return true;
                   }
                 }
               }
@@ -111,7 +111,7 @@ namespace gam {
               for (int x : other_ship.x_coords()) {
                 for (int y : other_ship.y_coords()) {
                   if (j == y && first_column == x) {
-                    return false;
+                    return true;
                   }
                 }
               }
@@ -119,7 +119,7 @@ namespace gam {
           }
         }
 
-        return true;
+        return false;
       }
 
       void gam_grid::update_visibility(int selected_column, int selected_row) {
