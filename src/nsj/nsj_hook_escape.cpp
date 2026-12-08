@@ -3,13 +3,14 @@
 #include "nsj_Enemy.h"
 #include "nsj_boundingBox.h"
 #include "bn_regular_bg_items_nsj_background.h"
+#include "bn_sound_items.h"
 
 namespace
 {
    constexpr bn::string_view code_credits[] = {"Necobi Williams", "Samantha Jimenez"};
-   constexpr bn::string_view graphics_credits[] = {""};
-   constexpr bn::string_view sfx_credits[] = {""};
-   constexpr bn::string_view music_credits[] = {""};
+   constexpr bn::string_view graphics_credits[] = {"Samantha Jimenez"};
+   constexpr bn::string_view sfx_credits[] = {"den_yes"};
+   constexpr bn::string_view music_credits[] = {"You're Perfect Studio"};
 }
 
 MJ_GAME_LIST_ADD(nsj::nsj_hook_escape)
@@ -23,8 +24,9 @@ namespace nsj
    nsj_hook_escape::nsj_hook_escape([[maybe_unused]] int completed_games, [[maybe_unused]] const mj::game_data &data) : mj::game("nsj"),
                                                                                                                         _player({0, 0}, 2),
                                                                                                                         _background(bn::regular_bg_items::nsj_background.create_bg(0, 0))
-
    {
+     play_sound(bn::sound_items::nsj_background_music,completed_games,data);
+
       mj::difficulty_level difficulty =
           recommended_difficulty_level(completed_games, data);
 
@@ -38,7 +40,16 @@ namespace nsj
       {
          _sharks.push_back(
              Shark(-80, -40, _recommended_shark_speed(difficulty)));
+      }  
+
+      if (difficulty == mj::difficulty_level::HARD){
+         _sharks.push_back(
+            Shark(80,40,_recommended_shark_speed(difficulty)-.25)
+         );
       }
+
+
+
    }
 
    bn::string<16> nsj_hook_escape::title() const
@@ -56,7 +67,7 @@ namespace nsj
       {
          return .75;
       }
-      return 1;
+      return .75;
    }
 
    bn::fixed nsj_hook_escape::_recommended_shark_speed(mj::difficulty_level difficulty)
@@ -69,7 +80,7 @@ namespace nsj
       {
          return .75;
       }
-      return 1;
+      return .75;
    }
 
    int nsj_hook_escape::total_frames() const
@@ -98,8 +109,13 @@ namespace nsj
          if (shark.get_bounding_box().intersects(_player.get_bounding_box()))
          {
             _hooked = true;
+            
          }
       }
+      if (_hooked && !data.muted)
+{
+    bn::sound_items::nsj_game_over.play();
+}
 
       // Creates a game result indicating whether the game is finished and whether the title should be hidden early
       // For this game the game should end early if the player has won (if victory returns true)
@@ -112,6 +128,7 @@ namespace nsj
 
    {
       return !_hooked;
+     
    }
 
    void nsj_hook_escape::fade_in([[maybe_unused]] const mj::game_data &data)

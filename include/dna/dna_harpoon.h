@@ -3,11 +3,13 @@
 #include <bn_display.h>
 #include <bn_rect.h>
 #include <bn_sprite_ptr.h>
+#include <bn_sprite_animate_actions.h>
 
 
 namespace dna {
     static constexpr bn::size HARPOON_SIZE = {8, 8};
-    static constexpr bn::fixed HARPOON_SPEED = 5;
+    static constexpr bn::fixed HARPOON_SPEED = 4;
+    static constexpr int ANIMATION_FRAMES = 6;
 
     class Harpoon {
         static constexpr int MAX_X = bn::display::width() / 2;
@@ -24,6 +26,7 @@ namespace dna {
             bn::rect getHitbox() const; 
         private: 
             bn::sprite_ptr _sprite; 
+            bn::sprite_animate_action<ANIMATION_FRAMES> _animate; 
             bn::fixed _speed; 
             bn::rect _hitbox; 
             bn::size _size; 

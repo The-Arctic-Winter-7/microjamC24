@@ -6,12 +6,6 @@
 
 #include "bn_sprite_items_dna_shark.h"
 #include "bn_sprite_items_dna_squid.h"
-
-namespace {
-
-
-
-}
             
 namespace dna {
 
