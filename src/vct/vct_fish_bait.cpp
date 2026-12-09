@@ -1,14 +1,15 @@
 #include "vct_fish_bait.h"
 
 #include "mj/mj_game_list.h"
+#include "bn_sound_items.h"
 
 //Game credits
 namespace
 {
     constexpr bn::string_view code_credits[] = { "Moratsu", "Raul" };
     constexpr bn::string_view graphics_credits[] = { "Moratsu", "Raul" };
-    constexpr bn::string_view sfx_credits[] = {""};
-    constexpr bn::string_view music_credits[] = {""};
+    constexpr bn::string_view sfx_credits[] = {"Dawith"};
+    constexpr bn::string_view music_credits[] = {"Joth"};
 }
 
 MJ_GAME_LIST_ADD(vct::vct_fish_bait)
@@ -24,13 +25,14 @@ namespace vct
     vct_fish_bait::vct_fish_bait([[maybe_unused]] int completed_games, [[maybe_unused]] const mj::game_data& data) : mj::game("vct"),
     _bg(bn::regular_bg_items::vct_background.create_bg(0, -24)),
     _player({0, 0}, _recommended_buttons(
-        recommended_difficulty_level(completed_games * 8, data))) 
+        recommended_difficulty_level(completed_games, data))) 
         //I'm still not entirely sure what the amount of
         //completed games is to move onto the next level is.
         //I've experimented with different multiplier numbers for about 30 minutes and 8
         //is what seems to work for my game, so I'll stick with it. (I know this isn't how
         //it's supposed to be done, but this was really confusing)
     {
+        play_sound(bn::sound_items::vct_bgm, completed_games, data);
     }
 
     //Game title/ the instructions to give to the player
