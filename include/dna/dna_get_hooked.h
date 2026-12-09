@@ -1,6 +1,7 @@
 #pragma once
 
 #include <bn_vector.h>
+#include <bn_regular_bg_ptr.h>
 
 #include "mj/mj_game.h"
 
@@ -31,5 +32,6 @@ namespace dna {
             bool _hit; 
             bn::vector<AquaticLife, MAX_ENEMY_COUNT> _enemies; 
             bn::fixed _enemy_speed; 
+            bn::regular_bg_ptr _background; 
     };
 }
