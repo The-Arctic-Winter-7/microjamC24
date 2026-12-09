@@ -6,25 +6,28 @@
 #include "bn_sprite_animate_actions.h"  
 #include <bn_random.h>
 
+#include "bn_sound_items.h"
 #include "bn_regular_bg_items_mck_ocean_background.h"
+
+
 
 #include "mj/mj_game_list.h"
 #include "mck/mck_bounds.h"
 
 namespace
 {
-    // TODO add names to credits as appropriate
+    
     constexpr bn::string_view code_credits[] = { "Matthew Renner", "Connor Stimpson", "Kevin Flores-Gonzalez" };
     constexpr bn::string_view graphics_credits[] = { "Matthew Renner", "Connor Stimpson", "Kevin Flores-Gonzalez" };
-    //constexpr bn::string_view sfx_credits[] = {};
-    //constexpr bn::string_view music_credits[] = {};
+    constexpr bn::string_view sfx_credits[] = {"jcpmcdonald", "pauliuw"};
+    constexpr bn::string_view music_credits[] = {"Some Weirdo"};
 }
 
 MJ_GAME_LIST_ADD(mck::mck_shark_dodge)
 MJ_GAME_LIST_ADD_CODE_CREDITS(code_credits)
 MJ_GAME_LIST_ADD_GRAPHICS_CREDITS(graphics_credits)
-//MJ_GAME_LIST_ADD_MUSIC_CREDITS(sfx_credits)
-//MJ_GAME_LIST_ADD_SFX_CREDITS(music_credits)
+MJ_GAME_LIST_ADD_SFX_CREDITS(sfx_credits)
+MJ_GAME_LIST_ADD_MUSIC_CREDITS(music_credits)
 
 namespace mck {
     mck_shark_dodge::mck_shark_dodge(int completed_games, const mj::game_data& data):
@@ -36,6 +39,7 @@ namespace mck {
         _background(bn::regular_bg_items::mck_ocean_background.create_bg())
     {
         _enemies.clear(); // clear the enemies array to make sure it is not overfilled during gameplay
+        play_sound(bn::sound_items::mck_underwater, completed_games, data);
     }
 
     bn::string<16> mck_shark_dodge::title() const {
@@ -66,7 +70,11 @@ namespace mck {
             e.update();
             if(_player.hitbox().intersects(e.hitbox()) ){
                 _hit = true;
+                bn::sound_items::mck_beast_growl_2.play();
                 break; // game has ended: no need to iterate further
+                
+                
+
             }
         }
 

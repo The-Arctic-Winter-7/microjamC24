@@ -1,5 +1,8 @@
 #include "vct_player.h"
+
 #include <bn_keypad.h>
+#include "bn_sound_items.h"
+
 #include "bn_sprite_items_vct_angler.h"
 #include "bn_sprite_items_vct_a.h"
 #include "bn_sprite_items_vct_b.h"
@@ -31,11 +34,12 @@ bool player::qte_complete() const
     return _sprite.y() < MIN_Y; //remember the inverse y axis
 }
 
+
 //This handles the games actual QTE event
 void player::sequence(bn::random& random)
 {
     _words.clear(); //Words MUST be cleared
-    _pressed = 0; //Initializes the start of the game with 0 currently pressed buttons
+    _correct = 0; //Initializes the start of the game with 0 currently pressed buttons
 
 
     //Max_X - Min_X = screen length. (Spaced out evenly across the screen in 4 sections)
@@ -45,7 +49,7 @@ void player::sequence(bn::random& random)
     //Returns the distance the fish is reeled (by a 8th of the screen)
     _reel = (MAX_Y - MIN_Y) / 8;
 
-    for(int i = 0; i < _buttons; i++)
+    for(int i = 0; i < _maxbuttons; i++)
     {
         int frame = 0;
         if(i == 0)
@@ -55,21 +59,21 @@ void player::sequence(bn::random& random)
 
         //Assigns index i of the max letters vector a random number, which then gets assigned
         //as a button
-        _max[i] = random.get_int(4);
+        _storage[i] = random.get_int(4);
 
-        if (_max[i] == 0)
+        if (_storage[i] == 0)
         {
             _words.push_back(bn::sprite_items::vct_a.create_sprite(x, 50, frame));
         }
-        else if (_max[i] == 1)
+        else if (_storage[i] == 1)
         {
             _words.push_back(bn::sprite_items::vct_b.create_sprite(x, 50, frame));
         }
-        else if (_max[i] == 2)
+        else if (_storage[i] == 2)
         {
             _words.push_back(bn::sprite_items::vct_l.create_sprite(x, 50, frame));
         }
-        else if (_max[i] == 3)
+        else if (_storage[i] == 3)
         {
             _words.push_back(bn::sprite_items::vct_r.create_sprite(x, 50, frame));
         }
@@ -99,8 +103,8 @@ void player::qte(bn::random& random) {
         _sprite.set_y(MAX_Y);
     }
 
+    
     int pressed = -1;   //-1 means nothing pressed (default value since 0 is a button)
-
     //QTE inputs
     if(bn::keypad::a_pressed())
     {
@@ -123,13 +127,14 @@ void player::qte(bn::random& random) {
     if (pressed != -1)
     {
         //Checks for the correctly pressed button (removed this by accident during a test)
-        if (pressed == _max[_pressed])
+        if (pressed == _storage[_correct])
         {
+            bn::sound_items::vct_button.play();
             _sprite.set_y(_sprite.y() - _reel);//Reels the fish up one chunk (Note, Butanos Y axis is flipped)
-            _pressed++;
+            _correct++;
 
             //After all 3 buttons are pressed, spawn a new batch
-            if (_pressed == _buttons)
+            if (_correct == _maxbuttons)
             {
                 sequence(random);   //If the player gets 3 presses correct, 
                                                     //gives a new batch of letters to press
@@ -143,25 +148,25 @@ void player::qte(bn::random& random) {
                 {
                     int frame = 0;
 
-                    if(i == _pressed)
+                    if(i == _correct)
                     {
                         frame = 1;
                     }
 
 
-                    if (_max[i] == 0)
+                    if (_storage[i] == 0)
                     {
                         _words[i].set_tiles(bn::sprite_items::vct_a.tiles_item(), frame);
                     }
-                    else if (_max[i] == 1)
+                    else if (_storage[i] == 1)
                     {
                         _words[i].set_tiles(bn::sprite_items::vct_b.tiles_item(), frame);
                     }
-                    else if (_max[i] == 2)
+                    else if (_storage[i] == 2)
                     {
                         _words[i].set_tiles(bn::sprite_items::vct_l.tiles_item(), frame);
                     }
-                    else if (_max[i] == 3)
+                    else if (_storage[i] == 3)
                     {
                         _words[i].set_tiles(bn::sprite_items::vct_r.tiles_item(), frame);
                     }

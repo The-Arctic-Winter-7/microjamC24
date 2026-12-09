@@ -4,6 +4,8 @@
 #include "bn_regular_bg_ptr.h"
 #include "gam_grid.h"
 #include "gam_selector.h"
+#include "bn_sprite_ptr.h"
+#include "bn_vector.h"
 
 namespace gam 
 {
@@ -57,5 +59,8 @@ class gam_battleships : public mj::game
     gam_grid _game_grid;
     gam_selector _game_selector;
     bn::regular_bg_ptr _game_background;
+    int _shots_left = 5; // Number of shots the player has remaining
+    bn::vector<bn::sprite_ptr, 8> _shots_text_sprites; // Text for how many shots remain
+    void _update_shots_left(const mj::game_data& data); // Function to update the 'shots left' text
     };
 }

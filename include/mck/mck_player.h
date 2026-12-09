@@ -44,6 +44,8 @@ class player {
         void _update_position();
 
         void _fish_animation();
+
+        void _player_sound_effect();
         
 };
 

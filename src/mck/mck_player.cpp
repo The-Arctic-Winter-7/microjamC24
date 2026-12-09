@@ -27,6 +27,7 @@ namespace mck {
     void player::update() {
         _update_position();
         _fish_animation();
+        _player_sound_effect();
         
         // Border
         if (_sprite.y() < MIN_Y){
@@ -61,11 +62,7 @@ namespace mck {
         }
     }
 
-    bn::rect player::hitbox() const {
-        return bn::rect(_sprite.x().integer(), _sprite.y().integer(), 8, 8);
-    }
-
-    void mck::player::_fish_animation(){
+    void mck::player::_fish_animation() {
         if(bn::keypad::left_held()) {
             _animation = bn::create_sprite_animate_action_forever(_sprite, 8, bn::sprite_items::mck_fish.tiles_item(),2,3);
         }
@@ -82,4 +79,13 @@ namespace mck {
         _animation.update();
     }
 
+    void mck::player::_player_sound_effect(){
+        if(bn::keypad::left_pressed() || bn::keypad::right_pressed() || bn::keypad::up_pressed() || bn::keypad::down_pressed()){
+            bn::sound_items::mck_bubbles.play();
+        }
+    }
+
+    bn::rect player::hitbox() const {
+        return bn::rect(_sprite.x().integer(), _sprite.y().integer(), 8, 8);
+    }
 }
