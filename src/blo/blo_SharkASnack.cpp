@@ -8,7 +8,7 @@ namespace
     constexpr bn::string_view code_credits[] = {"Brandon Mitzel", "Logan Highley"};
     constexpr bn::string_view graphics_credits[] = {"Brandon Mitzel", "Logan Highley"};
     constexpr bn::string_view sfx_credits[] = {"Brandon Mitzel"};
-    constexpr bn::string_view music_credits[] = {""};
+    constexpr bn::string_view music_credits[] = {"Joth"};
 
     // Places the shark can appear (keep them away from the player at {28, -10})
     constexpr bn::fixed_point shark_spots[] = {{-10, 20}, {-30, 30}, {-20, 40}, {10, 50}};
