@@ -4,18 +4,26 @@
 #include "mj/mj_game_list.h"
 #include "bn_regular_bg_items_dna_background.h"
 
+#include "bn_sound_items.h"
+
 namespace
 {
     constexpr bn::string_view code_credits[] = { "Kealii Ohumukini", "Angela Brown" };
-    constexpr bn::string_view graphics_credits[] = { "" };
-    constexpr bn::string_view sfx_credits[] = {""};
-    constexpr bn::string_view music_credits[] = {""};
+    constexpr bn::string_view graphics_credits[] = { "Kealii Ohumukini", "Angela Brown" };
+    constexpr bn::string_view sfx_credits[] = {"artisticdude"};
+    constexpr bn::string_view music_credits[] = {"SpiderDave"};
 
     bn::fixed enemy_speed(mj::difficulty_level difficulty) {
         if (difficulty == mj::difficulty_level::EASY) return 2;
         if (difficulty == mj::difficulty_level::NORMAL) return 4;
         
         return 6;
+    }
+
+    int spawn_time(mj::difficulty_level difficulty) {
+        if (difficulty == mj::difficulty_level::EASY) return 15; 
+        if (difficulty == mj::difficulty_level:: NORMAL) return 12;
+        return 8;
     }
 }
 
@@ -29,19 +37,21 @@ namespace dna {
     static constexpr bn::point PLAYER_START = {-100, 0};
 
     static constexpr int INITIAL_TIMER = 30; 
-    static constexpr int TIMER_OFFSET = 8;
 
     dna_get_hooked::dna_get_hooked([[maybe_unused]] int completed_games, [[maybe_unused]] const mj::game_data& data) :
     mj::game("dna"), 
     _player(Player(PLAYER_START, 2, PLAYER_SIZE)),
-    _timer(INITIAL_TIMER), 
+    _spawn_interval(spawn_time(recommended_difficulty_level(completed_games, data))),
+    _timer(_spawn_interval), 
     _hit(false), 
     _enemies(),
     _enemy_speed(enemy_speed(recommended_difficulty_level(completed_games, data))), 
-    _background(bn::regular_bg_items::dna_background.create_bg(0, 0)) {}
+    _background(bn::regular_bg_items::dna_background.create_bg(0, 0)) {
+        play_sound(bn::sound_items::dna_background_music, completed_games, data);
+    }
 
     bn::string<16> dna_get_hooked::title() const {
-        return "DODGE!";
+        return "Survive";
     }
 
     int dna_get_hooked::total_frames() const {
@@ -53,7 +63,7 @@ namespace dna {
         _timer--; 
 
         if (_timer <= 0 && !_enemies.full()) {
-            _timer = TIMER_OFFSET; 
+            _timer = _spawn_interval; 
             _enemies.emplace_back(data.random, _enemy_speed, ENEMY_SIZE);
         }
 

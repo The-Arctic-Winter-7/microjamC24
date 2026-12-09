@@ -5,6 +5,8 @@
 
 #include "bn_sprite_items_dna_player.h"
 
+#include "bn_sound_items.h"
+
 namespace dna {
     static constexpr int PLAYER_BORDER = 4; 
 
@@ -56,6 +58,7 @@ namespace dna {
         _cooldown--; 
 
         if (bn::keypad::a_pressed() && !_harpoon && _cooldown <= 0) {
+            bn::sound_items::dna_whoosh.play();
             _harpoon.emplace(_sprite.position(), HARPOON_SPEED, HARPOON_SIZE);
         }
 

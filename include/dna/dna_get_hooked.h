@@ -28,6 +28,7 @@ namespace dna {
             void fade_out(const mj::game_data& data) override; 
         private: 
             Player _player;
+            int _spawn_interval;
             int _timer; 
             bool _hit; 
             bn::vector<AquaticLife, MAX_ENEMY_COUNT> _enemies; 
