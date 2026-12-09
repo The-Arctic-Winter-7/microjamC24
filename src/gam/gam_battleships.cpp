@@ -5,16 +5,22 @@
 #include "mj_difficulty_level.h"
 #include "mj_game_data.h"
 #include "mj_game.h"
+#include "bn_sound_items.h"
+#include "bn_string.h"
 
 namespace {
     constexpr bn::string_view code_credits[] = {"Garrett Fiorito", "Samuel Hyrych Zherzdyev"};
     constexpr bn::string_view graphics_credits[] = {"Garrett Fiorito", "Samuel Hyrych Zherzdyev"};
+    constexpr bn::string_view music_credits[] = {"MintoDog"};
+    constexpr bn::string_view sfx_credits[] = {"Thimras"};
 }
 
 MJ_GAME_LIST_ADD(gam::gam_battleships)
 
 MJ_GAME_LIST_ADD_CODE_CREDITS(code_credits)
 MJ_GAME_LIST_ADD_GRAPHICS_CREDITS(graphics_credits)
+MJ_GAME_LIST_ADD_MUSIC_CREDITS(music_credits)
+MJ_GAME_LIST_ADD_SFX_CREDITS(sfx_credits)
 
 namespace gam {
 
@@ -34,6 +40,12 @@ namespace gam {
     _game_selector(0, 0),
     _game_background(bn::regular_bg_items::gam_grid.create_bg(0, 0))
   {
+
+    play_sound(bn::sound_items::gam_ocean, completed_games, data);
+    // Show the starting number of shots (5)
+    _update_shots_left(data);
+    
+
     mj::difficulty_level difficulty = recommended_difficulty_level(completed_games, data);
 
         if(difficulty == mj::difficulty_level::EASY) {
@@ -86,13 +98,26 @@ namespace gam {
       _game_selector.update(_game_grid.columns(), _game_grid.rows());
 
       if(bn::keypad::a_pressed()) {
-        _game_grid.fire(_game_selector.column(), _game_selector.row());
-      }
+            // Play the cannon sound for every shot unless the audio is muted
+            if(!data.muted) {
+                bn::sound_items::gam_cannon.play();
+            }
+
+            // Fire at the currently selected grid cell
+            _game_grid.fire(_game_selector.column(), _game_selector.row());
+
+            // Decrement shots used by 1
+            _shots_left--;
+
+            // Show the new number of shots
+            _update_shots_left(data);
+       }
 
       // Show only the currently selected cell and all cells of sunk ships
       _game_grid.update_visibility(_game_selector.column(), _game_selector.row());
 
-      bool is_finished = victory() && !_game_grid.animation_is_running(); 
+      // End the game after the player has won or if they run out of shots
+      bool is_finished = (victory() && !_game_grid.animation_is_running()) || _shots_left ==0;
 
       mj::game_result result(is_finished, false);
       return result;
@@ -106,6 +131,20 @@ namespace gam {
   bool gam_battleships::victory() const {
       return _game_grid.ships_left() == 0;
   }
+
+  void gam_battleships::_update_shots_left(const mj::game_data& data) {
+        // Delete the previous text
+        _shots_text_sprites.clear();
+
+        bn::string<16> shots_remaining = "Shots: ";
+        shots_remaining.append(bn::to_string<1>(_shots_left));
+
+        bn::sprite_text_generator text_generator(data.small_text_generator); // Local copy of the small text generator
+        text_generator.set_center_alignment(); // Centers the text around the X coordinate
+
+        // Draw the label below the grid, near the bottom of the screen.
+        text_generator.generate(-90, 0, shots_remaining, _shots_text_sprites);
+    }
 
   /**
    * Called repeatedly as the game fades into view. Unused for this particular microgame.
