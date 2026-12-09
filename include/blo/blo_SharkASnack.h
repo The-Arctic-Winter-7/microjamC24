@@ -1,8 +1,5 @@
 #pragma once
 
-#ifndef blo_SharkASnack_H
-#define blo_SharkASnack_H
-
 #include "mj/mj_game.h"
 #include <bn_regular_bg_ptr.h>
 #include <bn_sprite_ptr.h>
@@ -16,7 +13,7 @@ namespace blo
     {
     public:
         /**
-         * Constructor for an instance of an SharkASnack
+         * Constructor for an instance of SharkASnack
          *
          * @param completed_games how many microgames the player has completed so far
          * @param data shared information, such as a rng and number of frames left in the microgame
@@ -29,17 +26,6 @@ namespace blo
          * Must be <= 16 characters long
          */
         bn::string<16> title() const override;
-
-        /**
-         * Returns the frame timing for the given dificulty
-         */
-        static int _window_for(mj::difficulty_level difficulty);
-
-        /**
-         * If the dificulty is normal or above the shark gains a fakeout
-         */
-        bool _seal_fakeout(mj::difficulty_level difficulty, const mj::game_data &data);
-        static bool _fakeout_for(mj::difficulty_level difficulty);
 
         /**
          * How long the timer for the game should be set to in frames.
@@ -63,24 +49,45 @@ namespace blo
         bool victory() const override;
 
         /**
-         * Called repeatedly as the game fades into view.
-         *"bn_regular_bg_items_blo_ocean_bg.h"
-         * @param data shared information, such as a rng and number of frames left in the microgame
+         * Returns whether the player has lost the microgame.
          */
-        void fade_in(const mj::game_data &data) override;
+        bool lose() const;
 
         /**
          * Called repeatedly as the game fades into view.
          *
          * @param data shared information, such as a rng and number of frames left in the microgame
          */
+        void fade_in(const mj::game_data &data) override;
+
+        /**
+         * Called repeatedly as the game fades out of view.
+         *
+         * @param data shared information, such as a rng and number of frames left in the microgame
+         */
         void fade_out(const mj::game_data &data) override;
 
     private:
+        // How many frames the losing animation plays before the game ends
+        static constexpr int lose_length = 60;
+
+        // Frames since the snack was stolen
+        int _lose_timer = 0;
+
+        // Builds the shark for the given difficulty
+        static shark _make_shark(mj::difficulty_level difficulty, const mj::game_data &data);
+
+        // Hit window in frames for the given difficulty
+        static int _window_for(mj::difficulty_level difficulty);
+
+        // How many times the shark fakes out (more on harder difficulties)
+        static int _fakeout_count_for(mj::difficulty_level difficulty, const mj::game_data &data);
+
+        // Whether this round is a seal round (hard difficulty only, 50% chance)
+        static bool _seal_fakeout(mj::difficulty_level difficulty, const mj::game_data &data);
+
         player _player;
         shark _shark;
         bn::regular_bg_ptr _background;
     };
 }
-
-#endif
